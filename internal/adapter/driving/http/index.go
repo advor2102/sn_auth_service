@@ -1,0 +1,42 @@
+package http
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/advor2102/sn_auth_service/internal/config"
+	"github.com/advor2102/sn_auth_service/internal/usecase"
+	"github.com/gin-gonic/gin"
+)
+
+type Server struct {
+	router *gin.Engine
+	cfg    *config.Config
+}
+
+const httpServerReadHeaderTimeout = 70 * time.Second
+
+func New(cfg *config.Config, uc *usecase.UseCases) *http.Server {
+	r := gin.New()
+
+	srv := &Server{
+		router: r,
+		cfg:    cfg,
+	}
+
+	srv.endpoints()
+
+	httpServer := &http.Server{
+		Addr:              cfg.HTTPPort,
+		Handler:           srv,
+		ReadHeaderTimeout: httpServerReadHeaderTimeout,
+	}
+
+	//srv.log.Info(fmt.Sprintf("HTTP server is initialized on port: %v", cfg.HTTPPort))
+
+	return httpServer
+}
+
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	s.router.ServeHTTP(w, r)
+}
