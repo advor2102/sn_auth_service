@@ -12,6 +12,7 @@ import (
 type Server struct {
 	router *gin.Engine
 	cfg    *config.Config
+	uc *usecase.UseCases
 }
 
 const httpServerReadHeaderTimeout = 70 * time.Second
@@ -22,6 +23,7 @@ func New(cfg *config.Config, uc *usecase.UseCases) *http.Server {
 	srv := &Server{
 		router: r,
 		cfg:    cfg,
+		uc: uc,
 	}
 
 	srv.endpoints()
