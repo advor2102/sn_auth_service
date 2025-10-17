@@ -7,7 +7,7 @@ import (
 )
 
 func (s *Server) endpoints() {
-	s.router.GET("/ping",)
+	s.router.GET("/ping", s.Ping)
 }
 
 func (s *Server) Ping(c *gin.Context){
