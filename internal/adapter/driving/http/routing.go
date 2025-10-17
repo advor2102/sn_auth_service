@@ -8,6 +8,9 @@ import (
 
 func (s *Server) endpoints() {
 	s.router.GET("/ping", s.Ping)
+
+	authG := s.router.Group("/auth")
+	authG.POST("sign-up", s.SignUp)
 }
 
 func (s *Server) Ping(c *gin.Context){
