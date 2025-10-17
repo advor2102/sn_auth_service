@@ -18,7 +18,7 @@ type Postgres struct {
 	PostgresUser          string        `env:"USER" default:"postgres"`
 	PostgresPassword      string        `env:"PASSWORD" default:"!Makar24052018"`
 	PostgresDatabase      string        `env:"DATABASE"`
-	PostgresSSLMode       string        `env:"SSLMODE" default:"disable"`
+	PostgresSSLMode       string        `env:"SSL_MODE" default:"disable"`
 	MaxIdleConnections    int           `env:"MAX_IDLE_CONNECTIONS" default:"25"`
 	MaxOpenConnections    int           `env:"MAX_Open_CONNECTIONS" default:"25"`
 	ConnectionMaxLifetime time.Duration `env:"CONNECTION_MAX_LIFETIME" default:"5m"`
