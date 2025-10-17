@@ -4,5 +4,6 @@ CREATE TABLE IF NOT EXISTS employees
     full_name VARCHAR NOT NULL,
     employee_name VARCHAR NOT NULL UNIQUE,
     password VARCHAR NOT NULL,
+    role VARCHAR NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
