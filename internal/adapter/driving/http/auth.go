@@ -45,3 +45,57 @@ func (s *Server) SignUp(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, CommonResponse{Message: "Employee created successfully"})
 }
+
+type SignInRequest struct {
+	EmployeeName string `json:"employee_name" db:"employee_name"`
+	Password     string `json:"password" db:"password"`
+}
+
+type TokenPairResponse struct {
+	AccessToken  string `json:"access_token_ttl_minutes"`
+	RefreshToken string `json:"refresh_token_ttl_days"`
+}
+
+// SignIn
+// @Summary Enter
+// @Description Enter as an employee
+// @Tags Auth
+// @Consume json
+// @Produce json
+// @Param request_body body SignIpRequest true "login and password"
+// @Success 200 {object} TokenPairResponse
+// @Failure 400 {object} CommonError
+// @Failure 404 {object} CommonError
+// @Failure 500 {object} CommonError
+// @Router /auth/sign-in [post]
+func (s *Server) SignIn(c *gin.Context) {
+	var input SignInRequest
+	if err := c.ShouldBindJSON(&input); err != nil {
+		s.handleError(c, errors.Join(errs.ErrInvalidRequestBody, err))
+		return
+	}
+
+	employeeID, employeeRole, err := s.uc.Authenticator.Authenticate(c, domain.Employee{
+		EmployeeName: input.EmployeeName,
+		Password:     input.Password,
+	})
+	if err != nil {
+		s.handleError(c, err)
+		return
+	}
+
+	accessToken, refreshToken, err := s.generateNewTokenPair(employeeID, employeeRole)
+	if err != nil {
+		s.handleError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, TokenPairResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+	})
+}
+
+const (
+	refreshTokenHeader = "X-Refresh_token"
+)

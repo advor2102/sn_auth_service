@@ -11,9 +11,10 @@ func (s *Server) endpoints() {
 
 	authG := s.router.Group("/auth")
 	authG.POST("sign-up", s.SignUp)
+	authG.POST("sign-in", s.SignIn)
 }
 
-func (s *Server) Ping(c *gin.Context){
+func (s *Server) Ping(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"ping": "pong",
 	})
