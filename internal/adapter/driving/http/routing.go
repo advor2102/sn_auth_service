@@ -10,8 +10,9 @@ func (s *Server) endpoints() {
 	s.router.GET("/ping", s.Ping)
 
 	authG := s.router.Group("/auth")
-	authG.POST("sign-up", s.SignUp)
-	authG.POST("sign-in", s.SignIn)
+	authG.POST("/sign-up", s.SignUp)
+	authG.POST("/sign-in", s.SignIn)
+	authG.GET("/refresh", s.RefreshTokenPairs)
 }
 
 func (s *Server) Ping(c *gin.Context) {

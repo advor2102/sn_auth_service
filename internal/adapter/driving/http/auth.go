@@ -6,6 +6,7 @@ import (
 
 	"github.com/advor2102/sn_auth_service/internal/domain"
 	"github.com/advor2102/sn_auth_service/internal/errs"
+	"github.com/advor2102/sn_auth_service/pkg"
 	"github.com/gin-gonic/gin"
 )
 
@@ -52,8 +53,8 @@ type SignInRequest struct {
 }
 
 type TokenPairResponse struct {
-	AccessToken  string `json:"access_token_ttl_minutes"`
-	RefreshToken string `json:"refresh_token_ttl_days"`
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 // SignIn
@@ -99,3 +100,44 @@ func (s *Server) SignIn(c *gin.Context) {
 const (
 	refreshTokenHeader = "X-Refresh_token"
 )
+
+// RefreshTokenPairs
+// @Summary Refresh token pairs
+// @Description Refresh token pairs
+// @Tags Auth
+// @Produce json
+// @Param X-Refresh_token header string true "input refresh token"
+// @Success 200 {object} TokenPairResponse
+// @Failure 400 {object} CommonError
+// @Failure 404 {object} CommonError
+// @Failure 500 {object} CommonError
+// @Router /auth/refresh [get]
+func (s *Server) RefreshTokenPairs(c *gin.Context) {
+	token, err := s.extractTokenFromHeader(c, refreshTokenHeader)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, CommonError{Error: err.Error()})
+		return
+	}
+
+	employeeID, isRefresh, employeeRole, err := pkg.ParseToken(token)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, CommonError{Error: err.Error()})
+		return
+	}
+
+	if !isRefresh {
+		c.JSON(http.StatusUnauthorized, CommonError{Error: "inappropriate token"})
+		return
+	}
+
+	accessToken, refreshToken, err := s.generateNewTokenPair(employeeID, employeeRole)
+	if err != nil {
+		s.handleError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, TokenPairResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+	})
+}
